@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Matzá - Shigaon 2026</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --warning: #f59e0b;
+            --warning-bg: #fef3c7;
+            --danger: #dc2626;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --radius: 10px;
+            --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+            --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.5;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .header h1 span { color: var(--primary); }
+
+        .main {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card .label {
+            font-size: .75rem;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--gray-500);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .value {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .stat-card.highlight { border-left: 4px solid var(--primary); }
+        .stat-card.success { border-left: 4px solid var(--success); }
+        .stat-card.warning { border-left: 4px solid var(--warning); }
+
+        /* Toolbar */
+        .toolbar {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 14px 10px 40px;
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: .95rem;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 4px;
+            background: var(--gray-100);
+            border-radius: 8px;
+            padding: 3px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: .875rem;
+            font-weight: 500;
+            color: var(--gray-600);
+            transition: all .2s;
+        }
+
+        .filter-btn.active {
+            background: white;
+            color: var(--gray-900);
+            box-shadow: var(--shadow);
+        }
+
+        .filter-btn:hover:not(.active) { color: var(--gray-800); }
+
+        .counter {
+            font-size: .875rem;
+            color: var(--gray-500);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .table-scroll { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .8rem;
+        }
+
+        thead th {
+            background: var(--gray-50);
+            border-bottom: 2px solid var(--gray-200);
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--gray-600);
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            font-size: .7rem;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--gray-100);
+            transition: background .15s;
+        }
+
+        tbody tr:hover { background: var(--gray-50); }
+
+        tbody tr.entregado { background: var(--success-bg); }
+        tbody tr.entregado:hover { background: #bbf7d0; }
+
+        tbody td {
+            padding: 8px 12px;
+            white-space: nowrap;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        td.nombre-cell {
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        td.wrap-cell {
+            white-space: normal;
+            min-width: 120px;
+            max-width: 180px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: .7rem;
+            font-weight: 600;
+        }
+
+        .badge-pending { background: var(--warning-bg); color: #92400e; }
+        .badge-done { background: var(--success-bg); color: #166534; }
+        .badge-socio { background: #dbeafe; color: #1e40af; }
+        .badge-domicilio { background: #fae8ff; color: #86198f; }
+        .badge-dia {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: .65rem;
+            font-weight: 600;
+            background: #e0e7ff;
+            color: #3730a3;
+            margin: 1px 0;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: .75rem;
+            font-weight: 600;
+            transition: all .15s;
+            white-space: nowrap;
+        }
+
+        .btn-deliver { background: var(--success); color: white; }
+        .btn-deliver:hover { background: #15803d; }
+        .btn-undo { background: var(--gray-200); color: var(--gray-700); }
+        .btn-undo:hover { background: var(--gray-300); }
+
+        .link-cell a {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: .75rem;
+        }
+        .link-cell a:hover { text-decoration: underline; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,.3);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 { font-size: 1.1rem; font-weight: 700; }
+
+        .modal-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--gray-400);
+            font-size: 1.5rem;
+            line-height: 1;
+            padding: 4px;
+        }
+
+        .modal-close:hover { color: var(--gray-600); }
+        .modal-body { padding: 24px; }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .detail-item.full { grid-column: 1 / -1; }
+
+        .detail-item .detail-label {
+            font-size: .75rem;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--gray-500);
+            font-weight: 600;
+        }
+
+        .detail-item .detail-value {
+            font-size: .95rem;
+            color: var(--gray-900);
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        .detail-divider {
+            grid-column: 1 / -1;
+            border-top: 1px solid var(--gray-200);
+            margin: 4px 0;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .modal-footer .btn { padding: 10px 24px; font-size: .9rem; }
+
+        /* Loading & Empty */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray-400);
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid var(--gray-200);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin .6s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray-400);
+        }
+
+        .money { font-variant-numeric: tabular-nums; }
+
+        @media (max-width: 768px) {
+            .main { padding: 12px; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .search-box { min-width: unset; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <h1><span>Matzá</span> Shigaon 2026 &mdash; Gestión de Pedidos</h1>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="stats" id="stats">
+            <div class="stat-card highlight">
+                <div class="label">Total Pedidos</div>
+                <div class="value" id="stat-total">-</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="label">Pendientes</div>
+                <div class="value" id="stat-pendientes">-</div>
+            </div>
+            <div class="stat-card success">
+                <div class="label">Entregados</div>
+                <div class="value" id="stat-entregados">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Cajas Matzá</div>
+                <div class="value" id="stat-matza">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Cajas Harina</div>
+                <div class="value" id="stat-harina">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Cajas Chocolate</div>
+                <div class="value" id="stat-chocolate">-</div>
+            </div>
+            <div class="stat-card highlight">
+                <div class="label">Total Recaudado</div>
+                <div class="value money" id="stat-recaudado">-</div>
+            </div>
+        </section>
+
+        <div class="toolbar">
+            <div class="search-box">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="searchInput" placeholder="Buscar por nombre, teléfono, email, dirección...">
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="todos">Todos</button>
+                <button class="filter-btn" data-filter="pendientes">Pendientes</button>
+                <button class="filter-btn" data-filter="entregados">Entregados</button>
+            </div>
+            <div class="counter" id="counter"></div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Teléfono</th>
+                            <th>Matzá</th>
+                            <th>Harina</th>
+                            <th>Chocolate</th>
+                            <th>Total</th>
+                            <th>Lugar Retiro</th>
+                            <th>Dirección</th>
+                            <th>Día Entrega 1</th>
+                            <th>Día Entrega 2</th>
+                            <th>Día Entrega 3</th>
+                            <th>Janij Retira</th>
+                            <th>Quién Recibe</th>
+                            <th>Método Pago</th>
+                            <th>Comprobante</th>
+                            <th>N° Socio</th>
+                            <th>Janij Vendedor</th>
+                            <th>Entregado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="22">
+                                <div class="loading">
+                                    <div class="spinner"></div>
+                                    Cargando pedidos...
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Detalle del Pedido</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentFilter = 'todos';
+        let searchTimeout = null;
+        let allPedidos = [];
+
+        async function loadStats() {
+            const res = await fetch('/api/estadisticas');
+            const data = await res.json();
+            document.getElementById('stat-total').textContent = data.total_pedidos;
+            document.getElementById('stat-pendientes').textContent = data.pendientes;
+            document.getElementById('stat-entregados').textContent = data.entregados;
+            document.getElementById('stat-matza').textContent = data.total_matza;
+            document.getElementById('stat-harina').textContent = data.total_harina;
+            document.getElementById('stat-chocolate').textContent = data.total_chocolate;
+            document.getElementById('stat-recaudado').textContent = '$' + data.total_recaudado.toLocaleString('es-AR');
+        }
+
+        async function loadPedidos() {
+            const search = document.getElementById('searchInput').value;
+            const params = new URLSearchParams({ search, filtro: currentFilter });
+            const res = await fetch('/api/pedidos?' + params);
+            const data = await res.json();
+            allPedidos = data.pedidos;
+            renderTable(data.pedidos);
+            document.getElementById('counter').textContent = `${data.total} pedido${data.total !== 1 ? 's' : ''}`;
+        }
+
+        function renderTable(pedidos) {
+            const tbody = document.getElementById('tableBody');
+
+            if (pedidos.length === 0) {
+                tbody.innerHTML = `
+                    <tr><td colspan="22">
+                        <div class="empty-state">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="23" y1="11" y2="11"/></svg>
+                            <p>No se encontraron pedidos</p>
+                        </div>
+                    </td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = pedidos.map(p => {
+                const entregado = p.entregado === true || p.entregado === 'True';
+                const isDomicilio = (p.lugar_retiro || '').toLowerCase().includes('domicilio');
+                const retiroDisplay = esc(p.lugar_retiro || '-');
+                const comprobanteHtml = p.comprobante
+                    ? `<a href="${esc(p.comprobante)}" target="_blank" rel="noopener">Ver</a>`
+                    : '-';
+
+                return `
+                    <tr class="${entregado ? 'entregado' : ''}" data-id="${p.id}">
+                        <td>${esc(p.fecha || '')}</td>
+                        <td><code style="font-size:.7rem;color:var(--gray-500)">${esc(p.id)}</code></td>
+                        <td class="nombre-cell">${esc(p.nombre)}</td>
+                        <td>${esc(p.email)}</td>
+                        <td>${esc(String(p.telefono))}</td>
+                        <td style="text-align:center">${p.cant_matza || 0}</td>
+                        <td style="text-align:center">${p.cant_harina || 0}</td>
+                        <td style="text-align:center">${p.cant_chocolate || 0}</td>
+                        <td class="money">$${Number(p.gasto_total).toLocaleString('es-AR')}</td>
+                        <td>${isDomicilio ? '<span class="badge badge-domicilio">Domicilio</span>' : retiroDisplay}</td>
+                        <td class="wrap-cell">${esc(p.direccion || '-')}</td>
+                        <td>${p.dia_entrega_1 ? '<span class="badge-dia">' + esc(p.dia_entrega_1) + '</span>' : '-'}</td>
+                        <td>${p.dia_entrega_2 ? '<span class="badge-dia">' + esc(p.dia_entrega_2) + '</span>' : '-'}</td>
+                        <td>${p.dia_entrega_3 ? '<span class="badge-dia">' + esc(p.dia_entrega_3) + '</span>' : '-'}</td>
+                        <td>${esc(p.janij_retira || '-')}</td>
+                        <td class="wrap-cell">${esc(p.quien_recibe || '-')}</td>
+                        <td>${esc(p.metodo_pago || '-')}</td>
+                        <td class="link-cell">${comprobanteHtml}</td>
+                        <td>${esc(String(p.numero_socio || '-'))}</td>
+                        <td>${esc(p.janij_vendio || '-')}</td>
+                        <td>
+                            <span class="badge ${entregado ? 'badge-done' : 'badge-pending'}">
+                                ${entregado ? 'Sí' : 'No'}
+                            </span>
+                        </td>
+                        <td>
+                            ${entregado
+                                ? `<button class="btn btn-undo" onclick="event.stopPropagation(); toggleEntrega('${p.id}', false)">Desmarcar</button>`
+                                : `<button class="btn btn-deliver" onclick="event.stopPropagation(); toggleEntrega('${p.id}', true)">Entregar</button>`
+                            }
+                        </td>
+                    </tr>`;
+            }).join('');
+
+            document.querySelectorAll('#tableBody tr[data-id]').forEach(row => {
+                row.style.cursor = 'pointer';
+                row.addEventListener('click', (e) => {
+                    if (e.target.closest('a') || e.target.closest('button')) return;
+                    const pedido = allPedidos.find(p => p.id === row.dataset.id);
+                    if (pedido) openModal(pedido);
+                });
+            });
+        }
+
+        function esc(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
+        async function toggleEntrega(id, entregar) {
+            const endpoint = entregar ? 'entregar' : 'desmarcar';
+            await fetch(`/api/pedidos/${id}/${endpoint}`, { method: 'POST' });
+            await Promise.all([loadPedidos(), loadStats()]);
+        }
+
+        function openModal(p) {
+            const entregado = p.entregado === true || p.entregado === 'True';
+            const isDomicilio = (p.lugar_retiro || '').toLowerCase().includes('domicilio');
+
+            const dias = [p.dia_entrega_1, p.dia_entrega_2, p.dia_entrega_3].filter(Boolean);
+            const diasHtml = dias.length
+                ? dias.map(d => `<span class="badge-dia" style="font-size:.8rem;padding:4px 10px">${esc(d)}</span>`).join(' ')
+                : 'Ninguno';
+
+            document.getElementById('modalBody').innerHTML = `
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">Nombre</span>
+                        <span class="detail-value">${esc(p.nombre)}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Estado</span>
+                        <span class="detail-value">
+                            <span class="badge ${entregado ? 'badge-done' : 'badge-pending'}">
+                                ${entregado ? 'Entregado' : 'Pendiente'}
+                            </span>
+                        </span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Teléfono</span>
+                        <span class="detail-value">${esc(String(p.telefono))}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Email</span>
+                        <span class="detail-value">${esc(p.email)}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Socio CISSAB</span>
+                        <span class="detail-value">${p.socio === 'Si' ? 'Sí — N° ' + (p.numero_socio || '-') : 'No'}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Fecha del pedido</span>
+                        <span class="detail-value">${esc(p.fecha || '-')}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">ID</span>
+                        <span class="detail-value"><code>${esc(p.id)}</code></span>
+                    </div>
+
+                    <div class="detail-divider"></div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Cajas Matzá</span>
+                        <span class="detail-value">${p.cant_matza || 0}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Cajas Harina</span>
+                        <span class="detail-value">${p.cant_harina || 0}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Cajas Chocolate</span>
+                        <span class="detail-value">${p.cant_chocolate || 0}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Total</span>
+                        <span class="detail-value" style="font-size:1.2rem;font-weight:700;">$${Number(p.gasto_total).toLocaleString('es-AR')}</span>
+                    </div>
+
+                    <div class="detail-divider"></div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Método de pago</span>
+                        <span class="detail-value">${esc(p.metodo_pago || '-')}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Comprobante</span>
+                        <span class="detail-value">${p.comprobante
+                            ? '<a href="' + esc(p.comprobante) + '" target="_blank" style="color:var(--primary)">Ver comprobante</a>'
+                            : '-'}</span>
+                    </div>
+
+                    <div class="detail-divider"></div>
+
+                    <div class="detail-item full">
+                        <span class="detail-label">Lugar de retiro</span>
+                        <span class="detail-value">${esc(p.lugar_retiro || '-')}</span>
+                    </div>
+                    ${p.direccion ? `
+                    <div class="detail-item full">
+                        <span class="detail-label">Dirección de entrega</span>
+                        <span class="detail-value">${esc(p.direccion)}</span>
+                    </div>` : ''}
+                    ${isDomicilio && dias.length ? `
+                    <div class="detail-item full">
+                        <span class="detail-label">Días posibles de entrega</span>
+                        <span class="detail-value">${diasHtml}</span>
+                    </div>` : ''}
+                    ${p.janij_retira ? `
+                    <div class="detail-item">
+                        <span class="detail-label">Janij que retira</span>
+                        <span class="detail-value">${esc(p.janij_retira)}</span>
+                    </div>` : ''}
+                    ${p.quien_recibe ? `
+                    <div class="detail-item">
+                        <span class="detail-label">Quién recibe / retira</span>
+                        <span class="detail-value">${esc(p.quien_recibe)}</span>
+                    </div>` : ''}
+                    ${p.janij_vendio ? `
+                    <div class="detail-item">
+                        <span class="detail-label">Janij vendedor</span>
+                        <span class="detail-value">${esc(p.janij_vendio)}</span>
+                    </div>` : ''}
+                </div>
+            `;
+
+            document.getElementById('modalFooter').innerHTML = entregado
+                ? `<button class="btn btn-undo" onclick="toggleEntrega('${p.id}', false); closeModal();">Desmarcar entrega</button>`
+                : `<button class="btn btn-deliver" onclick="toggleEntrega('${p.id}', true); closeModal();">Marcar como entregado</button>`;
+
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        document.getElementById('searchInput').addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(loadPedidos, 300);
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                loadPedidos();
+            });
+        });
+
+        loadStats();
+        loadPedidos();
+    </script>
+</body>
+</html>
